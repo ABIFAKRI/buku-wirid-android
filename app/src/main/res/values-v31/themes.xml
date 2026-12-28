@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 ke atas: layar pembuka bawaan sistem memakai lentera yang sama, tanpa menahan aplikasi. -->
+    <style name="Theme.Wirid" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/jendela_pembuka</item>
+        <item name="android:windowSplashScreenBackground">@color/pembuka_latar</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

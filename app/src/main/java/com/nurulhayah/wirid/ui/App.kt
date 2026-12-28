@@ -37,12 +37,13 @@ class Initial(val open: Int = -1, val sheet: Int = 0, val tasbihTarget: Int = 33
 private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
 @Composable
-fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues, initial: Initial = Initial()) {
+fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues, initial: Initial = Initial(), showIntro: Boolean = true) {
     var themePref by remember { mutableStateOf(platform.getInt("tema", 0)) }   // 0 ikut sistem, 1 terang, 2 gelap
     var fs by remember { mutableStateOf(platform.getInt("huruf", 26).coerceIn(FS_MIN, FS_MAX)) }
     var last by remember { mutableStateOf(platform.getInt("terakhir", -1)) }
     var open by rememberSaveable { mutableStateOf(initial.open) }
     var sheet by rememberSaveable { mutableStateOf(initial.sheet) }
+    var intro by rememberSaveable { mutableStateOf(showIntro) }   // layar pembuka, sekali tiap aplikasi dibuka
     var query by rememberSaveable { mutableStateOf("") }
     var cat by rememberSaveable { mutableStateOf("semua") }
     val tasbih = remember { TasbihState(initial.tasbihCount, initial.tasbihTarget, initial.tasbihFixed) }
@@ -174,6 +175,8 @@ fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues
                 }
             }
 
+            // Layar pembuka: lapisan paling atas yang memudar sendiri. Beranda di bawahnya sudah siap sejak awal.
+            if (intro) SplashOverlay(onDone = { intro = false })
         }
     }
 }

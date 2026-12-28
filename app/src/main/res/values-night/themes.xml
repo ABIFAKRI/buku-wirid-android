@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Latar jendela = layar pembuka. Ia hanya terlihat sampai layar pertama aplikasi tergambar. -->
     <style name="Theme.Wirid" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/latar</item>
+        <item name="android:windowBackground">@drawable/jendela_pembuka</item>
     </style>
 </resources>

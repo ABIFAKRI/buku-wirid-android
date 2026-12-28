@@ -240,6 +240,9 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
         }
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // Ikon aplikasi sebagai identitas, setinggi tombol tema supaya seimbang.
+                LogoLentera(40.dp)
+                Spacer(Modifier.width(10.dp))
                 T("NURUL HAYAH 4", 12.sp, p.ink2, Modifier.weight(1f), weight = FontWeight.Bold, letterSpacing = 1.7.sp)
                 RoundButton(onClick = onToggleTheme) {
                     LineIcon(if (dark) Ic.SUN else Ic.MOON, p.ink, Modifier.size(22.dp))
