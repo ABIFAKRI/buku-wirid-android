@@ -15,9 +15,6 @@ interface WiridPlatform {
     /** Font judul Arab bab (Noor Regular). */
     val judul: FontFamily
 
-    /** Font papan nama di foto (Cinzel Bold, hanya huruf yang dipakai). */
-    val nama: FontFamily
-
     /** Foto di kartu hero beranda (latar transparan); null bila tidak ada. */
     val heroPhoto: ImageBitmap?
 

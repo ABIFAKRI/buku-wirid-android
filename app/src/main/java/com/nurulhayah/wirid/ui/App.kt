@@ -104,7 +104,6 @@ fun WiridApp(
         LocalArabic provides platform.arabic,
         LocalDisplay provides platform.display,
         LocalJudul provides platform.judul,
-        LocalNama provides platform.nama,
     ) {
         Box(Modifier.fillMaxSize().background(palette.bg)) {
             Sky(animate = k == 0f && sheet == 0)

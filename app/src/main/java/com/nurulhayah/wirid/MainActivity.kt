@@ -133,7 +133,6 @@ class MainActivity : ComponentActivity() {
         )
         override val display = FontFamily(Font(R.font.aref_ruqaa_bold, FontWeight.Bold))
         override val judul = FontFamily(Font(R.font.noor_regular, FontWeight.Normal))
-        override val nama = FontFamily(Font(R.font.cinzel_nama, FontWeight.Bold))
         override val heroPhoto by lazy { BitmapFactory.decodeResource(resources, R.drawable.foto_hero)?.asImageBitmap() }
 
         override val alat: String get() = if (tablet) "tablet" else "HP"

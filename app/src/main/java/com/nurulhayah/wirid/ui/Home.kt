@@ -1,8 +1,6 @@
 package com.nurulhayah.wirid.ui
 
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalDensity
@@ -256,27 +254,6 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.High,
             )
-            // Nama di bagian bawah foto: tulisan saja tanpa pelat. Jubah di foto berwarna terang, jadi hurufnya hijau tua pekat
-            // dengan pendar putih tipis di sekelilingnya supaya kontras dan tetap terbaca di tema terang maupun gelap.
-            // Garis tengah badan pada foto ada di 54% lebar foto, jadi tulisan digeser 4% ke kanan supaya simetris dengan badannya.
-            // Jarak antarhuruf juga menambah ruang setelah huruf terakhir; ruang yang sama ditambahkan di depan supaya tetap di tengah.
-            val jarak = if (wide) 2.3.sp else 1.8.sp
-            Box(
-                Modifier.align(Alignment.BottomEnd).offset(x = photoW * 0.04f).padding(end = 8.dp, bottom = if (wide) 16.dp else 11.dp).width(photoW),
-                contentAlignment = Alignment.Center,
-            ) {
-                BasicText(
-                    "ABI FAKRI",
-                    Modifier.padding(start = with(LocalDensity.current) { jarak.toDp() }),
-                    style = TextStyle(
-                        color = Color(0xFF04302B), fontFamily = LocalNama.current, fontWeight = FontWeight.Bold,
-                        fontSize = if (wide) 14.5.sp else 12.sp, letterSpacing = jarak,
-                        shadow = Shadow(color = Color(0xF2FFFFFF), offset = Offset(0f, 0f), blurRadius = 9f),
-                    ),
-                    maxLines = 1,
-                    softWrap = false,
-                )
-            }
         }
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
