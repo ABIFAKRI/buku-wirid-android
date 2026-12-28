@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lentera: ikon aplikasi pilihan Abi (alternatif nomor 5). Digambar di ruang 512, lalu diperkecil ke zona aman ikon adaptif. -->
+<!-- Lentera: dari logo-buku-wirid.svg milik Abi. Digambar di ruang 512; ukuran di sini untuk layar pembuka, ikon aplikasi mengecilkannya di ic_launcher.xml. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -11,41 +11,36 @@
         android:scaleY="0.18141"
         android:translateX="7.560"
         android:translateY="7.560">
-        <path android:pathData="M256 96v34" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <path android:pathData="M244,92a12,12 0 1,0 24,0a12,12 0 1,0 -24,0" android:strokeWidth="8" android:strokeLineJoin="round">
             <aapt:attr name="android:strokeColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
-            </aapt:attr>
-        </path>
-        <path android:pathData="M244,92a12,12 0 1,0 24,0a12,12 0 1,0 -24,0" android:strokeWidth="8" android:strokeLineCap="round" android:strokeLineJoin="round">
-            <aapt:attr name="android:strokeColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
+                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="104" android:startColor="#F6D38A" android:endColor="#D9A441" />
             </aapt:attr>
         </path>
         <path android:pathData="M222 150h68l-10-22h-48z">
             <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
+                <gradient android:type="linear" android:startX="256" android:startY="128" android:endX="256" android:endY="150" android:startColor="#F6D38A" android:endColor="#D9A441" />
             </aapt:attr>
         </path>
         <path android:pathData="M200 182c0-20 24-32 56-32s56 12 56 32z">
             <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
+                <gradient android:type="linear" android:startX="256" android:startY="150" android:endX="256" android:endY="182" android:startColor="#F6D38A" android:endColor="#D9A441" />
             </aapt:attr>
         </path>
         <path android:pathData="M204 190h104l22 132-22 60H204l-22-60z" android:fillColor="#FBF5E9" />
-        <path android:pathData="M204 190h104l22 132-22 60H204l-22-60z" android:strokeWidth="10" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <path android:pathData="M204 190h104l22 132-22 60H204l-22-60z" android:strokeWidth="10" android:strokeLineJoin="round">
             <aapt:attr name="android:strokeColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
+                <gradient android:type="linear" android:startX="256" android:startY="190" android:endX="256" android:endY="382" android:startColor="#F6D38A" android:endColor="#D9A441" />
             </aapt:attr>
         </path>
-        <path android:pathData="M256 190v192M182 322h148" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round">
+        <path android:pathData="M256 190v192M182 322h148" android:strokeWidth="7" android:strokeLineJoin="round">
             <aapt:attr name="android:strokeColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
+                <gradient android:type="linear" android:startX="256" android:startY="190" android:endX="256" android:endY="382" android:startColor="#F6D38A" android:endColor="#D9A441" />
             </aapt:attr>
         </path>
         <path android:pathData="M256 246c14 18 22 30 22 44a22 22 0 0 1-44 0c0-14 8-26 22-44z" android:fillColor="#D9A441" />
         <path android:pathData="M196 392h120l-10 26H206z">
             <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="256" android:startY="80" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
+                <gradient android:type="linear" android:startX="256" android:startY="392" android:endX="256" android:endY="418" android:startColor="#F6D38A" android:endColor="#D9A441" />
             </aapt:attr>
         </path>
     </group>

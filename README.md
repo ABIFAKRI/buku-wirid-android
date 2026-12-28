@@ -12,7 +12,7 @@ Aplikasi Android asli untuk kitab مجموعة الأوراد, Nurul Hayah 4. Di
 - Tablet: mengikuti arah layar (HP tetap tegak), menu di kiri tengah (di HP di bawah). Mendatar: daftar bacaan di samping teks, pencarian sebaris dengan kelompok, tasbih dan kiblat dua sisi. Ukurannya diatur di `ui/Tata.kt` menurut lebar jendela (600 dp dan 840 dp).
 - Tema terang dan gelap.
 - Pembaruan dalam aplikasi lewat Google Play (jenis fleksibel): versi baru diunduh di latar dengan kemajuannya terlihat di beranda, lalu muncul tombol Pasang; bila gagal ada tombol Coba lagi. Hanya bekerja bila aplikasi dipasang dari Google Play.
-- Ikon aplikasi lentera (pilihan Abi), juga tampil sebagai identitas di kartu pembuka beranda.
+- Ikon aplikasi lentera (dari `logo-buku-wirid.svg` milik Abi), juga tampil sebagai identitas di kartu pembuka beranda.
 - Layar pembuka: jendela awal Android bergambar lentera, disambung lapisan beranimasi kira-kira satu detik. Lapisan itu tidak menahan aplikasi: beranda dan teks kitab dimuat di belakangnya sejak awal.
 
 ## Cara merakit APK
