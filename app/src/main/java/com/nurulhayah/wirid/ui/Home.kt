@@ -110,8 +110,8 @@ fun HomeScreen(
         state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 16.dp, bottom = bottom + 112.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
             Hero(photo = photo, lights = lights, last = last, dark = dark, onToggleTheme = onToggleTheme, onOpen = onOpen)
@@ -243,7 +243,10 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                 // Ikon aplikasi sebagai identitas, setinggi tombol tema supaya seimbang.
                 LogoLentera(40.dp)
                 Spacer(Modifier.width(10.dp))
-                T("NURUL HAYAH 4", 12.sp, p.ink2, Modifier.weight(1f), weight = FontWeight.Bold, letterSpacing = 1.7.sp)
+                Column(Modifier.weight(1f)) {
+                    T("NURUL HAYAH 4", 12.sp, p.ink2, weight = FontWeight.Bold, letterSpacing = 1.7.sp, maxLines = 1)
+                    T("Cigedang - Kuningan", 11.5.sp, p.ink2.copy(alpha = 0.85f), weight = FontWeight.SemiBold, maxLines = 1)
+                }
                 RoundButton(onClick = onToggleTheme) {
                     LineIcon(if (dark) Ic.SUN else Ic.MOON, p.ink, Modifier.size(22.dp))
                 }
@@ -337,11 +340,12 @@ private fun Tile(index: Int, pos: Int, animateIn: Boolean, onOpen: (Int) -> Unit
             appear.animateTo(1f, tween(460))
         }
     }
-    val shape = RoundedCornerShape(28.dp)
+    // Tombol ringkas: lencana ikon dan judul Indonesia di baris atas, nomor dan judul Arab selebar tombol di baris bawah.
+    val shape = RoundedCornerShape(22.dp)
     Column(
         Modifier
             .fillMaxWidth()
-            .height(164.dp)
+            .height(104.dp)
             .graphicsLayer {
                 val a = appear.value
                 alpha = a
@@ -349,28 +353,29 @@ private fun Tile(index: Int, pos: Int, animateIn: Boolean, onOpen: (Int) -> Unit
             }
             .pressable { onOpen(index) }
             .glass(p, shape)
-            .padding(14.dp),
+            .padding(start = 11.dp, end = 11.dp, top = 10.dp, bottom = 8.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(52.dp).clip(RoundedCornerShape(18.dp)).background(c.copy(alpha = 0.15f)).border(1.dp, p.line, RoundedCornerShape(18.dp)),
+                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(c.copy(alpha = 0.15f)).border(1.dp, p.line, RoundedCornerShape(13.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                WiridIcon(b.icon, c, p.gold, Modifier.size(32.dp))
+                WiridIcon(b.icon, c, p.gold, Modifier.size(24.dp))
             }
-            Spacer(Modifier.weight(1f))
-            T(if (index < 9) "0${index + 1}" else "${index + 1}", 12.sp, p.ink2, weight = FontWeight.Bold)
+            T(b.id, 13.sp, p.ink, Modifier.weight(1f).padding(start = 8.dp), weight = FontWeight.Bold, maxLines = 3, lineHeight = 16.sp)
         }
         Spacer(Modifier.weight(1f))
-        T(b.id, 15.sp, p.ink, Modifier.fillMaxWidth(), weight = FontWeight.Bold, maxLines = 2, lineHeight = 19.sp)
-        if (b.ar.isNotEmpty()) {
-            BasicText(
-                arNum(b.ar),
-                Modifier.fillMaxWidth(),
-                style = arabicStyle(14.5f, p.ink2, family = LocalJudul.current, lineFactor = 2.1f),
-                overflow = TextOverflow.Ellipsis,
-                maxLines = 1,
-            )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            T(if (index < 9) "0${index + 1}" else "${index + 1}", 11.sp, p.ink2.copy(alpha = 0.75f), weight = FontWeight.Bold)
+            if (b.ar.isNotEmpty()) {
+                BasicText(
+                    arNum(b.ar),
+                    Modifier.weight(1f).padding(start = 8.dp),
+                    style = arabicStyle(13.5f, p.ink2, family = LocalJudul.current, lineFactor = 1.9f),
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }
