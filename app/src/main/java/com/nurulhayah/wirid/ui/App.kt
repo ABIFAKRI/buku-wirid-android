@@ -32,7 +32,7 @@ const val FS_MAX = 40
 const val WEB_URL = "https://www.nurulhayah.com"
 
 /** Keadaan awal; dipakai pratinjau untuk membuka layar tertentu. sheet: 0 tidak ada, 1 tasbih, 2 kiblat, 3 tentang. */
-class Initial(val open: Int = -1, val sheet: Int = 0, val tasbihTarget: Int = 33, val tasbihCount: Int = 0, val tasbihFixed: Boolean = false)
+class Initial(val open: Int = -1, val sheet: Int = 0, val tasbihTarget: Int = 33, val tasbihCount: Int = 0, val tasbihFixed: Boolean = false, val scroll: Int = 0)
 
 private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
@@ -59,7 +59,7 @@ fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues
         firstRun = false
     }
 
-    val gridState = rememberLazyGridState()
+    val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = initial.scroll)
     val top = insets.calculateTopPadding()
     val bottom = insets.calculateBottomPadding()
 

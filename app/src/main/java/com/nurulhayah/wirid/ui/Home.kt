@@ -1,5 +1,8 @@
 package com.nurulhayah.wirid.ui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -91,6 +94,17 @@ fun HomeScreen(
             (cat == "semua" || b.cat == cat) && (q.isEmpty() || bare(b.id).contains(q) || bare(b.ar).contains(q))
         }
     }
+    val chipScroll = rememberScrollState()
+    val density = LocalDensity.current
+    // Deretan kelompok dianggap menempel begitu barisnya di dalam daftar naik 8 dp melewati tempat asalnya.
+    val pinned by remember(density) {
+        derivedStateOf {
+            val info = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "kelompok" }
+            if (info != null) info.offset.y <= -with(density) { 8.dp.roundToPx() } else gridState.firstVisibleItemIndex > 2
+        }
+    }
+    val pin by animateFloatAsState(if (pinned) 1f else 0f, tween(220))
+    Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
         state = gridState,
@@ -106,7 +120,7 @@ fun HomeScreen(
             SearchField(query, onQuery)
         }
         item(key = "kelompok", span = { GridItemSpan(maxLineSpan) }) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - pin }.horizontalScroll(chipScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((key, label) in WiridData.kategori) Chip(label, selected = cat == key) { onCat(key) }
             }
         }
@@ -119,6 +133,25 @@ fun HomeScreen(
         }
         itemsIndexed(shown, key = { _, i -> i }) { pos, i ->
             Tile(index = i, pos = pos, animateIn = animateIn && pos < 10, onOpen = onOpen)
+        }
+    }
+        // Salinan deretan kelompok yang menempel di atas saat daftar digulir (permintaan Abi).
+        if (pin > 0f) {
+            val shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { alpha = pin }
+                    .clip(shape)
+                    .background(p.bg.copy(alpha = 0.94f))
+                    .border(1.dp, p.line, shape)
+                    .swallowClicks()
+                    .padding(top = top + 8.dp, bottom = 8.dp),
+            ) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for ((key, label) in WiridData.kategori) Chip(label, selected = cat == key) { onCat(key) }
+                }
+            }
         }
     }
 }
