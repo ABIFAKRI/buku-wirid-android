@@ -237,6 +237,23 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.High,
             )
+            // Papan nama di bagian bawah foto: pelat hijau tua bergaris emas tipis, huruf kapital berjarak.
+            val plat = RoundedCornerShape(9.dp)
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = if (wide) 14.dp else 10.dp).width(photoW), contentAlignment = Alignment.Center) {
+                BasicText(
+                    "ABI FAKRI",
+                    Modifier
+                        .clip(plat)
+                        .background(Color(0xE0073F38))
+                        .border(0.8.dp, Color(0xA6E9C46A), plat)
+                        .padding(start = 11.5.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                    style = TextStyle(
+                        color = Color(0xFFF6E3B4), fontFamily = LocalNama.current, fontWeight = FontWeight.SemiBold,
+                        fontSize = if (wide) 13.sp else 11.sp, letterSpacing = 1.8.sp,
+                    ),
+                    maxLines = 1,
+                )
+            }
         }
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 20.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -79,6 +79,7 @@ val LocalPalette = staticCompositionLocalOf { LightPalette }
 val LocalArabic = staticCompositionLocalOf<FontFamily> { FontFamily.Serif }
 val LocalDisplay = staticCompositionLocalOf<FontFamily> { FontFamily.Serif }
 val LocalJudul = staticCompositionLocalOf<FontFamily> { FontFamily.Serif }
+val LocalNama = staticCompositionLocalOf<FontFamily> { FontFamily.Serif }
 
 /**
  * Lembar kaca: gradasi tembus pandang dengan garis tepi terang.

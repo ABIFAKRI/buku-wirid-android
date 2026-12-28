@@ -37,7 +37,10 @@ class Initial(val open: Int = -1, val sheet: Int = 0, val tasbihTarget: Int = 33
 private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
 @Composable
-fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues, initial: Initial = Initial(), showIntro: Boolean = true) {
+fun WiridApp(
+    platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues, initial: Initial = Initial(), showIntro: Boolean = true,
+    updateReady: Boolean = false, onInstallUpdate: () -> Unit = {},
+) {
     var themePref by remember { mutableStateOf(platform.getInt("tema", 0)) }   // 0 ikut sistem, 1 terang, 2 gelap
     var fs by remember { mutableStateOf(platform.getInt("huruf", 26).coerceIn(FS_MIN, FS_MAX)) }
     var last by remember { mutableStateOf(platform.getInt("terakhir", -1)) }
@@ -83,6 +86,7 @@ fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues
         LocalArabic provides platform.arabic,
         LocalDisplay provides platform.display,
         LocalJudul provides platform.judul,
+        LocalNama provides platform.nama,
     ) {
         Box(Modifier.fillMaxSize().background(palette.bg)) {
             Sky(animate = k == 0f && sheet == 0)
@@ -174,6 +178,9 @@ fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues
                     )
                 }
             }
+
+            // Versi baru dari Google Play sudah diunduh: tawarkan memasangnya, di atas dok.
+            UpdateBanner(visible = updateReady, bottomPad = if (open >= 0) bottom + 20.dp else bottom + 104.dp, onInstall = onInstallUpdate)
 
             // Layar pembuka: lapisan paling atas yang memudar sendiri. Beranda di bawahnya sudah siap sejak awal.
             if (intro) SplashOverlay(onDone = { intro = false })

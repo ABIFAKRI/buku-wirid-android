@@ -57,4 +57,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
+    // Pembaruan dalam aplikasi lewat Google Play.
+    implementation("com.google.android.play:app-update:2.1.0")
 }
