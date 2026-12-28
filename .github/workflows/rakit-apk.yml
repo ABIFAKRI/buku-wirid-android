@@ -38,3 +38,31 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk buku-wirid.apk
           gh release delete uji --yes --cleanup-tag || true
           gh release create uji buku-wirid.apk --prerelease --title "Buku Wirid (APK uji)" --notes "Dirakit otomatis dari commit ${GITHUB_SHA::7}."
+
+      # AAB rilis untuk Play Store. Ditandatangani hanya bila pemilik repositori sudah
+      # mengisi empat rahasia di Settings > Secrets and variables > Actions:
+      # KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+      - name: Siapkan kunci rilis bila rahasianya sudah diisi
+        env:
+          KUNCI: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KUNCI" ]; then
+            printf '%s' "$KUNCI" | base64 -d > "$RUNNER_TEMP/rilis.jks"
+            echo "WIRID_KEYSTORE=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Rakit AAB rilis
+        env:
+          WIRID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          WIRID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          WIRID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --stacktrace bundleRelease
+
+      - name: Taruh AAB di halaman Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$WIRID_KEYSTORE" ]; then n=buku-wirid-rilis.aab; else n=buku-wirid-rilis-belum-ditandatangani.aab; fi
+          cp app/build/outputs/bundle/release/app-release.aab "$n"
+          gh release upload uji "$n" --clobber
+          rm -f "$RUNNER_TEMP/rilis.jks"
