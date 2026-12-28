@@ -1,5 +1,7 @@
 package com.nurulhayah.wirid.ui
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.platform.LocalDensity
@@ -237,21 +239,24 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.High,
             )
-            // Papan nama di bagian bawah foto: pelat hijau tua bergaris emas tipis, huruf kapital berjarak.
-            val plat = RoundedCornerShape(9.dp)
-            Box(Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = if (wide) 14.dp else 10.dp).width(photoW), contentAlignment = Alignment.Center) {
+            // Nama di bagian bawah foto: tulisan saja tanpa pelat, dengan bayangan lembut supaya terbaca di atas jubah.
+            // Garis tengah badan pada foto ada di 54% lebar foto, jadi tulisan digeser 4% ke kanan supaya simetris dengan badannya.
+            // Jarak antarhuruf juga menambah ruang setelah huruf terakhir; ruang yang sama ditambahkan di depan supaya tetap di tengah.
+            val jarak = if (wide) 2.6.sp else 2.2.sp
+            Box(
+                Modifier.align(Alignment.BottomEnd).offset(x = photoW * 0.04f).padding(end = 8.dp, bottom = if (wide) 16.dp else 11.dp).width(photoW),
+                contentAlignment = Alignment.Center,
+            ) {
                 BasicText(
                     "ABI FAKRI",
-                    Modifier
-                        .clip(plat)
-                        .background(Color(0xE0073F38))
-                        .border(0.8.dp, Color(0xA6E9C46A), plat)
-                        .padding(start = 11.5.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+                    Modifier.padding(start = with(LocalDensity.current) { jarak.toDp() }),
                     style = TextStyle(
-                        color = Color(0xFFF6E3B4), fontFamily = LocalNama.current, fontWeight = FontWeight.SemiBold,
-                        fontSize = if (wide) 13.sp else 11.sp, letterSpacing = 1.8.sp,
+                        color = Color(0xFFFFF8E6), fontFamily = LocalNama.current, fontWeight = FontWeight.SemiBold,
+                        fontSize = if (wide) 15.sp else 12.5.sp, letterSpacing = jarak,
+                        shadow = Shadow(color = Color(0xF002211D), offset = Offset(0f, 2f), blurRadius = 10f),
                     ),
                     maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
