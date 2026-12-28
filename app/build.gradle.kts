@@ -13,7 +13,21 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1"
+        versionName = "1.0"
+    }
+
+    // Kunci rilis tidak pernah disimpan di repositori. Perakitan membacanya dari
+    // variabel lingkungan; bila tidak ada, AAB rilis dirakit tanpa tanda tangan.
+    val berkasKunci = System.getenv("WIRID_KEYSTORE")
+    signingConfigs {
+        if (!berkasKunci.isNullOrEmpty()) {
+            create("rilis") {
+                storeFile = file(berkasKunci)
+                storePassword = System.getenv("WIRID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("WIRID_KEY_ALIAS")
+                keyPassword = System.getenv("WIRID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -21,6 +35,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("rilis")
         }
     }
     compileOptions {
