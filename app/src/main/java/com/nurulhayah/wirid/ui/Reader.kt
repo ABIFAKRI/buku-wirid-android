@@ -139,7 +139,7 @@ private fun ReaderTitle(b: Bab) {
             BasicText(
                 arNum(b.ar),
                 Modifier.fillMaxWidth().padding(top = 10.dp),
-                style = arabicStyle(if (b.ar.length > 70) 16f else 23f, p.accent, weight = FontWeight.Bold, align = TextAlign.Center, family = LocalJudul.current, lineFactor = 2f),
+                style = arabicStyle(if (b.ar.length > 70) 16.5f else 24f, p.accent, align = TextAlign.Center, family = LocalJudul.current, lineFactor = 2f),
             )
             T(b.id, 13.sp, p.ink2, Modifier.padding(top = 4.dp), weight = FontWeight.SemiBold, align = TextAlign.Center)
         }

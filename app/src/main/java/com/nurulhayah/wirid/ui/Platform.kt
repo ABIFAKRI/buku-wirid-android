@@ -12,7 +12,7 @@ interface WiridPlatform {
     val arabic: FontFamily
     val display: FontFamily
 
-    /** Font judul bab (Noor Bold). */
+    /** Font judul Arab bab (Noor Regular). */
     val judul: FontFamily
 
     /** Foto di kartu hero beranda (latar transparan); null bila tidak ada. */

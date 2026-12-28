@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
             Font(R.font.amiri_bold, FontWeight.Bold),
         )
         override val display = FontFamily(Font(R.font.aref_ruqaa_bold, FontWeight.Bold))
-        override val judul = FontFamily(Font(R.font.noor_bold, FontWeight.Bold))
+        override val judul = FontFamily(Font(R.font.noor_regular, FontWeight.Normal))
         override val heroPhoto by lazy { BitmapFactory.decodeResource(resources, R.drawable.foto_hero)?.asImageBitmap() }
 
         override fun getInt(key: String, def: Int): Int = prefs.getInt(key, def)
