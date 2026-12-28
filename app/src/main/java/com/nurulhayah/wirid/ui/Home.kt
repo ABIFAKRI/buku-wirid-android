@@ -1,5 +1,6 @@
 package com.nurulhayah.wirid.ui
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.animation.core.animateFloatAsState
@@ -63,6 +64,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -97,33 +99,46 @@ fun HomeScreen(
         }
     }
     val chipScroll = rememberScrollState()
+    val tata = LocalTata.current
+    val mengetik = tata.mengetik(bottom)
     val density = LocalDensity.current
     // Deretan kelompok dianggap menempel begitu barisnya di dalam daftar naik 8 dp melewati tempat asalnya.
-    val pinned by remember(density) {
+    val pinned by remember(density, tata.lebar, mengetik) {
         derivedStateOf {
             val info = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "kelompok" }
-            if (info != null) info.offset.y <= -with(density) { 8.dp.roundToPx() } else gridState.firstVisibleItemIndex > 2
+            if (info != null) info.offset.y <= -with(density) { 8.dp.roundToPx() } else gridState.firstVisibleItemIndex > (if (mengetik) 0 else if (tata.lebar) 1 else 2)
         }
     }
     val pin by animateFloatAsState(if (pinned) 1f else 0f, tween(220))
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Di layar besar isi berada di tengah dengan lebar terbatas; di HP tepinya tetap 16 dp.
+    val tepi = if (tata.tablet) ((maxWidth - tata.ruangDok - ISI_MAKS) / 2).coerceAtLeast(24.dp) else 16.dp
+    val jarak = if (tata.tablet) 14.dp else 10.dp
+    val lebarKelompok = maxWidth * 0.62f
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 150.dp),
+        columns = GridCells.Adaptive(minSize = if (tata.tablet) 216.dp else 150.dp),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 16.dp, bottom = bottom + 112.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(start = tata.ruangDok + tepi, end = tepi, top = top + 16.dp, bottom = bottom + (if (mengetik) 16.dp else tata.ruangBawah)),
+        verticalArrangement = Arrangement.spacedBy(jarak),
+        horizontalArrangement = Arrangement.spacedBy(jarak),
     ) {
-        item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
+        if (!mengetik) item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
             Hero(photo = photo, lights = lights, last = last, dark = dark, onToggleTheme = onToggleTheme, onOpen = onOpen)
         }
-        item(key = "cari", span = { GridItemSpan(maxLineSpan) }) {
+        // Di tablet mendatar pencarian dan kelompok sebaris, supaya lebih banyak bacaan langsung terlihat.
+        if (!tata.lebar) item(key = "cari", span = { GridItemSpan(maxLineSpan) }) {
             SearchField(query, onQuery)
         }
         item(key = "kelompok", span = { GridItemSpan(maxLineSpan) }) {
-            Row(Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - pin }.horizontalScroll(chipScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (tata.lebar) {
+                Box(Modifier.weight(1f)) { SearchField(query, onQuery) }
+                Spacer(Modifier.width(jarak))
+            }
+            Row((if (tata.lebar) Modifier.widthIn(max = lebarKelompok) else Modifier.fillMaxWidth()).graphicsLayer { alpha = 1f - pin }.horizontalScroll(chipScroll), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((key, label) in WiridData.kategori) Chip(label, selected = cat == key) { onCat(key) }
+            }
             }
         }
         if (shown.isEmpty()) {
@@ -134,7 +149,7 @@ fun HomeScreen(
             }
         }
         itemsIndexed(shown, key = { _, i -> i }) { pos, i ->
-            Tile(index = i, pos = pos, animateIn = animateIn && pos < 10, onOpen = onOpen)
+            Tile(index = i, pos = pos, animateIn = animateIn && pos < (if (tata.tablet) 20 else 10), onOpen = onOpen)
         }
     }
         // Salinan deretan kelompok yang menempel di atas saat daftar digulir (permintaan Abi).
@@ -150,7 +165,7 @@ fun HomeScreen(
                     .swallowClicks()
                     .padding(top = top + 8.dp, bottom = 8.dp),
             ) {
-                Row(Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(start = tata.ruangDok + tepi, end = tepi), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for ((key, label) in WiridData.kategori) Chip(label, selected = cat == key) { onCat(key) }
                 }
             }
@@ -225,6 +240,8 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
         // Di kartu sempit (HP) judul membentang penuh dan foto berdiri di bawahnya;
         // di kartu lebar foto lebih tinggi dan judul bergeser ke kirinya.
         val wide = maxWidth > 520.dp
+        // Tablet mendatar: judul, keterangan dan tombol lanjut menjadi satu susunan di tengah kartu, seperti sampul kitab.
+        val tengah = LocalTata.current.lebar && maxWidth > 760.dp
         val photoH = if (wide) 244.dp else 172.dp
         val photoW = if (photo != null) photoH * (photo.width.toFloat() / photo.height) else 0.dp
         val side = if (photo != null) photoW + 6.dp else 0.dp
@@ -276,12 +293,19 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
             }
             BasicText(
                 arNum(WiridData.sampul[0]),
-                Modifier.fillMaxWidth().padding(top = 6.dp, end = if (wide) side else 0.dp),
-                style = arabicStyle(if (wide) 54f else 46f, p.accent, weight = FontWeight.Bold, family = LocalDisplay.current, lineFactor = 1.5f),
+                Modifier.fillMaxWidth().padding(top = if (tengah) 0.dp else 6.dp, start = if (tengah) side else 0.dp, end = if (wide) side else 0.dp),
+                style = arabicStyle(if (tengah) 66f else if (wide) 54f else 46f, p.accent, weight = FontWeight.Bold, align = if (tengah) TextAlign.Center else TextAlign.Right, family = LocalDisplay.current, lineFactor = 1.5f),
             )
-            T("Bacaan harian santri", 15.sp, p.ink, Modifier.padding(top = 6.dp, end = if (wide) side else (side - 36.dp).coerceAtLeast(0.dp)), weight = FontWeight.SemiBold)
-            Column(Modifier.fillMaxWidth().padding(end = side)) {
-                T("${bab.size} bacaan, dari ${bab.first().id} sampai ${bab.last().id}", 13.sp, p.ink2, Modifier.padding(top = 4.dp), lineHeight = 19.sp)
+            T(
+                "Bacaan harian santri", if (tengah) 18.sp else 15.sp, p.ink,
+                if (tengah) Modifier.fillMaxWidth().padding(horizontal = side) else Modifier.padding(top = 6.dp, end = if (wide) side else (side - 36.dp).coerceAtLeast(0.dp)),
+                weight = FontWeight.SemiBold, align = if (tengah) TextAlign.Center else TextAlign.Start,
+            )
+            Column(
+                Modifier.fillMaxWidth().padding(start = if (tengah) side else 0.dp, end = side),
+                horizontalAlignment = if (tengah) Alignment.CenterHorizontally else Alignment.Start,
+            ) {
+                T("${bab.size} bacaan, dari ${bab.first().id} sampai ${bab.last().id}", if (tengah) 14.sp else 13.sp, p.ink2, Modifier.padding(top = 4.dp), align = if (tengah) TextAlign.Center else TextAlign.Start, lineHeight = 19.sp)
                 if (last in bab.indices) {
                     Row(
                         Modifier
@@ -365,10 +389,11 @@ private fun Tile(index: Int, pos: Int, animateIn: Boolean, onOpen: (Int) -> Unit
     }
     // Tombol ringkas: lencana ikon dan judul Indonesia di baris atas, nomor dan judul Arab selebar tombol di baris bawah.
     val shape = RoundedCornerShape(22.dp)
+    val tablet = LocalTata.current.tablet
     Column(
         Modifier
             .fillMaxWidth()
-            .height(104.dp)
+            .height(if (tablet) 122.dp else 104.dp)
             .graphicsLayer {
                 val a = appear.value
                 alpha = a
@@ -376,25 +401,27 @@ private fun Tile(index: Int, pos: Int, animateIn: Boolean, onOpen: (Int) -> Unit
             }
             .pressable { onOpen(index) }
             .glass(p, shape)
-            .padding(start = 11.dp, end = 11.dp, top = 10.dp, bottom = 8.dp),
+            .padding(start = if (tablet) 14.dp else 11.dp, end = if (tablet) 14.dp else 11.dp, top = if (tablet) 12.dp else 10.dp, bottom = 8.dp),
     ) {
-        Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(if (tablet) 60.dp else 52.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(c.copy(alpha = 0.15f)).border(1.dp, p.line, RoundedCornerShape(13.dp)),
+                Modifier.size(if (tablet) 46.dp else 38.dp).clip(RoundedCornerShape(13.dp)).background(c.copy(alpha = 0.15f)).border(1.dp, p.line, RoundedCornerShape(13.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                WiridIcon(b.icon, c, p.gold, Modifier.size(24.dp))
+                WiridIcon(b.icon, c, p.gold, Modifier.size(if (tablet) 29.dp else 24.dp))
             }
-            T(b.id, 13.sp, p.ink, Modifier.weight(1f).padding(start = 8.dp), weight = FontWeight.Bold, maxLines = 3, lineHeight = 16.sp)
+            T(b.id, if (tablet) 15.sp else 13.sp, p.ink, Modifier.weight(1f).padding(start = if (tablet) 11.dp else 8.dp), weight = FontWeight.Bold, maxLines = 3, lineHeight = if (tablet) 19.sp else 16.sp)
         }
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            T(if (index < 9) "0${index + 1}" else "${index + 1}", 11.sp, p.ink2.copy(alpha = 0.75f), weight = FontWeight.Bold)
+            T(if (index < 9) "0${index + 1}" else "${index + 1}", if (tablet) 12.5.sp else 11.sp, p.ink2.copy(alpha = 0.75f), weight = FontWeight.Bold)
             if (b.ar.isNotEmpty()) {
                 BasicText(
                     arNum(b.ar),
                     Modifier.weight(1f).padding(start = 8.dp),
-                    style = arabicStyle(13.5f, p.ink2, family = LocalJudul.current, lineFactor = 1.9f),
+                    style = arabicStyle(if (tablet) 16f else 13.5f, p.ink2, family = LocalJudul.current, lineFactor = if (tablet) 2.3f else 1.9f)
+                        // Tanpa pemangkasan tinggi baris: judul panjang yang dipotong "..." tidak kehilangan harakat bawahnya.
+                        .copy(lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1,
                 )

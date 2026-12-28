@@ -21,6 +21,9 @@ interface WiridPlatform {
     /** Foto di kartu hero beranda (latar transparan); null bila tidak ada. */
     val heroPhoto: ImageBitmap?
 
+    /** Sebutan perangkat di dalam kalimat: "HP" atau "tablet". */
+    val alat: String
+
     fun getInt(key: String, def: Int): Int
     fun putInt(key: String, value: Int)
 

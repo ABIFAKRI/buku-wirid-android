@@ -1,5 +1,14 @@
 package com.nurulhayah.wirid.ui
 
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithContent
+import kotlin.math.roundToInt
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -63,24 +73,24 @@ fun ReaderScreen(
 ) {
     val p = LocalPalette.current
     val b = WiridData.bab[index]
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Kolom baca di tengah dengan lebar terbatas di tablet; di HP tepinya tetap 20 dp.
+        val tepi = ((maxWidth - KOLOM_BACA) / 2).coerceAtLeast(20.dp)
+        JagaTempatBaca(listState, siap = blocks != null, maxWidth, fs)
+        // Daftar baru dipasang setelah teks termuat: daftar yang masih kosong akan menghapus posisi gulir yang dipulihkan.
+        if (blocks == null) {
+            T("Memuat bacaan", 15.sp, p.ink2, Modifier.fillMaxWidth().padding(top = top + 124.dp), align = TextAlign.Center)
+        } else LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = top + 96.dp, bottom = bottom + 48.dp),
+            modifier = Modifier.fillMaxSize().then(if (LocalTata.current.tablet) Modifier.pudarAtas(top + 78.dp) else Modifier),
+            contentPadding = PaddingValues(start = tepi, end = tepi, top = top + 96.dp, bottom = bottom + 48.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "judul") { ReaderTitle(b) }
-            if (blocks == null) {
-                item(key = "muat") {
-                    T("Memuat bacaan", 15.sp, p.ink2, Modifier.fillMaxWidth().padding(vertical = 28.dp), align = TextAlign.Center)
-                }
-            } else {
-                itemsIndexed(blocks) { _, blok -> BlockView(blok, fs, onCount) }
-            }
+            itemsIndexed(blocks) { _, blok -> BlockView(blok, fs, onCount) }
         }
         // Bilah atas
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = top + 10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = tepi - 4.dp, end = tepi - 4.dp, top = top + 10.dp)) {
             Row(
                 Modifier.fillMaxWidth().glass(p, RoundedCornerShape(50), solid = 0.9f).padding(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -110,6 +120,47 @@ fun ReaderScreen(
     }
 }
 
+/**
+ * Memudarkan teks di bawah bilah atas supaya tidak bertabrakan dengan jam dan baterai di layar tablet yang lebar.
+ * Yang dipudarkan teksnya sendiri, jadi langit di belakangnya tetap utuh tanpa garis batas.
+ */
+private fun Modifier.pudarAtas(tinggi: Dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val h = tinggi.toPx()
+        drawRect(
+            Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.06f), 1f to Color.Black, startY = 0f, endY = h),
+            size = Size(size.width, h), blendMode = BlendMode.DstIn,
+        )
+    }
+
+/** Bacaan teratas dan seberapa jauh (0..1) ia sudah digulir. */
+private class TempatBaca(val index: Int, val bagian: Float)
+
+/**
+ * Menjaga tempat baca saat lebar kolom berubah (tablet diputar) atau ukuran huruf diganti.
+ * Satu paragraf bisa sepanjang banyak layar, jadi jarak gulir dalam piksel tidak lagi menunjuk kalimat yang sama.
+ */
+@Composable
+private fun JagaTempatBaca(state: LazyListState, siap: Boolean, lebar: Dp, fs: Int) {
+    val catatan = remember { arrayOfNulls<TempatBaca>(1) }
+    LaunchedEffect(state, siap, lebar, fs) {
+        if (!siap) return@LaunchedEffect
+        withFrameNanos { }
+        catatan[0]?.let { t ->
+            state.scrollToItem(t.index)
+            val item = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == t.index }
+            if (item != null) state.scrollToItem(t.index, (item.size * t.bagian).roundToInt())
+        }
+        snapshotFlow {
+            val i = state.firstVisibleItemIndex
+            val ukuran = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size ?: 0
+            if (ukuran > 0) TempatBaca(i, state.firstVisibleItemScrollOffset.toFloat() / ukuran) else null
+        }.collect { if (it != null) catatan[0] = it }
+    }
+}
+
 /** Kemajuan baca 0..1 dari posisi gulir daftar. Dibaca di lapisan gambar, tidak memicu susun ulang. */
 private fun readProgress(state: LazyListState): Float {
     val info = state.layoutInfo
@@ -125,12 +176,13 @@ private fun readProgress(state: LazyListState): Float {
 private fun ReaderTitle(b: Bab) {
     val p = LocalPalette.current
     val c = p.cat(b.cat)
+    val tablet = LocalTata.current.tablet
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(68.dp).clip(RoundedCornerShape(24.dp)).background(c.copy(alpha = 0.15f)).border(1.dp, p.line, RoundedCornerShape(24.dp)),
+            Modifier.size(if (tablet) 84.dp else 68.dp).clip(RoundedCornerShape(24.dp)).background(c.copy(alpha = 0.15f)).border(1.dp, p.line, RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            WiridIcon(b.icon, c, p.gold, Modifier.size(42.dp))
+            WiridIcon(b.icon, c, p.gold, Modifier.size(if (tablet) 52.dp else 42.dp))
         }
         if (b.ar.isEmpty()) {
             // Berkas sumber bacaan ini tidak punya judul Arab.
@@ -139,9 +191,9 @@ private fun ReaderTitle(b: Bab) {
             BasicText(
                 arNum(b.ar),
                 Modifier.fillMaxWidth().padding(top = 10.dp),
-                style = arabicStyle(if (b.ar.length > 70) 16.5f else 24f, p.accent, align = TextAlign.Center, family = LocalJudul.current, lineFactor = 2f),
+                style = arabicStyle((if (b.ar.length > 70) 16.5f else 24f) * (if (tablet) 1.35f else 1f), p.accent, align = TextAlign.Center, family = LocalJudul.current, lineFactor = 2f),
             )
-            T(b.id, 13.sp, p.ink2, Modifier.padding(top = 4.dp), weight = FontWeight.SemiBold, align = TextAlign.Center)
+            T(b.id, if (tablet) 16.sp else 13.sp, p.ink2, Modifier.padding(top = 4.dp), weight = FontWeight.SemiBold, align = TextAlign.Center)
         }
     }
 }

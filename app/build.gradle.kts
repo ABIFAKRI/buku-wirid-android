@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.nurulhayah.wirid"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.nurulhayah.wirid"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
     }
@@ -59,4 +59,8 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     // Pembaruan dalam aplikasi lewat Google Play.
     implementation("com.google.android.play:app-update:2.1.0")
+    constraints {
+        // app-update menarik fragment lama yang ditolak Lint saat merakit rilis (InvalidFragmentVersionForActivityResult).
+        implementation("androidx.fragment:fragment:1.8.5")
+    }
 }

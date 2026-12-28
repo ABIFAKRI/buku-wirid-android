@@ -9,8 +9,9 @@ Aplikasi Android asli untuk kitab مجموعة الأوراد, Nurul Hayah 4. Di
 - Tasbih, Arah kiblat dan Tentang kitab: masing-masing satu layar penuh.
 - Arah kiblat: kompas hidup dari sensor HP. Arah dihitung untuk Cigedang, Luragung, Kuningan, atau dari lokasi HP bila pengguna menekan "Pakai lokasi HP".
 - Web: membuka www.nurulhayah.com di peramban HP.
+- Tablet: mengikuti arah layar (HP tetap tegak), menu di kiri tengah (di HP di bawah). Mendatar: daftar bacaan di samping teks, pencarian sebaris dengan kelompok, tasbih dan kiblat dua sisi. Ukurannya diatur di `ui/Tata.kt` menurut lebar jendela (600 dp dan 840 dp).
 - Tema terang dan gelap.
-- Pembaruan dalam aplikasi lewat Google Play (jenis fleksibel): versi baru diunduh di latar, lalu muncul pemberitahuan kecil dengan tombol Pasang. Hanya bekerja bila aplikasi dipasang dari Google Play.
+- Pembaruan dalam aplikasi lewat Google Play (jenis fleksibel): versi baru diunduh di latar dengan kemajuannya terlihat di beranda, lalu muncul tombol Pasang; bila gagal ada tombol Coba lagi. Hanya bekerja bila aplikasi dipasang dari Google Play.
 - Ikon aplikasi lentera (pilihan Abi), juga tampil sebagai identitas di kartu pembuka beranda.
 - Layar pembuka: jendela awal Android bergambar lentera, disambung lapisan beranimasi kira-kira satu detik. Lapisan itu tidak menahan aplikasi: beranda dan teks kitab dimuat di belakangnya sejak awal.
 
@@ -24,20 +25,25 @@ Yang dibutuhkan: Android Studio terbaru (sudah membawa JDK 17 dan Android SDK) d
 
 Lewat baris perintah: `gradlew.bat assembleDebug` (Windows) atau `./gradlew assembleDebug`.
 
-APK debug cukup untuk dicoba dan dibagikan langsung. Untuk Play Store perlu APK atau AAB rilis yang ditandatangani dengan kunci milik pondok; kunci itu belum dibuat.
+APK debug cukup untuk dicoba dan dibagikan langsung.
+
+### AAB rilis untuk Google Play
+
+Kunci rilis ada di `../wirid-signing/` (di luar proyek ini, jangan dimasukkan ke Git, wajib dicadangkan). `keystore.properties` di sana memuat nama berkas, alias dan kata sandinya. Isi `WIRID_KEYSTORE`, `WIRID_KEYSTORE_PASSWORD`, `WIRID_KEY_ALIAS` dan `WIRID_KEY_PASSWORD` di lingkungan, naikkan `versionCode`, lalu `gradlew.bat bundleRelease`. Hasil rilis disimpan di `../release/`.
 
 ## Yang sudah dan belum diperiksa
 
-Proyek ini ditulis di tempat yang tidak bisa mengunduh Android SDK, jadi **belum pernah dirakit menjadi APK dan belum pernah dijalankan di HP**.
+Sudah diperiksa di emulator Android 15 (28 Des 2026). Pemeriksaan lengkap memakai APK debug dengan targetSdk 35; APK rilis final (R8, targetSdk 36) diperiksa ulang secara singkat: beranda, bacaan, tasbih, kiblat dan putar layar.
 
-Sudah diperiksa:
-- Semua kode layar di `app/src/main/java/com/nurulhayah/wirid/ui/` lolos kompilasi terhadap Compose Desktop 1.5.12 (Kotlin 1.9.22) dan digambar menjadi gambar-gambar layar yang sudah dilihat satu per satu.
+- Tablet 1280 x 800 dp dan 960 x 600 dp, tegak dan mendatar, tema terang dan gelap; HP 411 x 914 dp.
+- Tempat baca dan hitungan tasbih tetap saat layar diputar atau tema berganti; arah kompas mengikuti putaran layar (sensor tiruan emulator).
 - Teks kitab di `app/src/main/assets/wirid.tsv` sama dengan berkas sumber, kecuali perubahan yang diminta Abi (lihat di bawah).
 
-Belum diperiksa, jadi mungkin perlu perbaikan kecil saat perakitan pertama:
-- `MainActivity.kt` (sambungan ke Android: font, simpanan, sensor kompas, lokasi, tombol kembali).
-- Berkas Gradle dan nomor versinya: Android Gradle Plugin 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, compileSdk 35, minSdk 26, Gradle 8.11.1. Kode layar diperiksa dengan versi Compose yang lebih lama dari ini.
-- Kompas, getaran, ikon aplikasi dan tampilan di HP sungguhan.
+Belum diperiksa:
+- HP dan tablet sungguhan: kompas, getaran, lokasi.
+- Android 16, yang menerapkan aturan targetSdk 36 sepenuhnya.
+- Layar terbagi (dua aplikasi berdampingan) dan HP lipat.
+- Pembaruan dalam aplikasi dengan Google Play sungguhan; alurnya baru diuji dengan Google Play tiruan (FakeAppUpdateManager).
 
 ## Sumber teks
 

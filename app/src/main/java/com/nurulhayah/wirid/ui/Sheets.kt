@@ -1,5 +1,7 @@
 package com.nurulhayah.wirid.ui
 
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -59,10 +61,11 @@ import kotlin.math.roundToInt
  * Muncul dengan pudar dan geser pendek, transform saja. Dok bawah digambar di atasnya oleh WiridApp.
  */
 @Composable
-fun FullScreen(visible: Boolean, title: String, top: Dp, bottomPad: Dp, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun FullScreen(visible: Boolean, title: String, top: Dp, bottomPad: Dp, sisi: Modifier, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current
     val k by animateFloatAsState(if (visible) 1f else 0f, tween(if (visible) 420 else 260))
     if (!visible && k == 0f) return
+    val tablet = LocalTata.current.tablet
     Box(
         Modifier
             .fillMaxSize()
@@ -81,10 +84,10 @@ fun FullScreen(visible: Boolean, title: String, top: Dp, bottomPad: Dp, onClose:
             val b = Offset(0f, size.height)
             drawCircle(Brush.radialGradient(listOf(p.gold.copy(alpha = 0.13f), Color.Transparent), center = b, radius = r), r, b)
         }
-        Column(Modifier.fillMaxSize().padding(top = top + 12.dp, start = 20.dp, end = 20.dp)) {
+        Column(Modifier.fillMaxSize().then(sisi).padding(top = top + 12.dp, start = if (tablet) 24.dp else 20.dp, end = if (tablet) 24.dp else 20.dp)) {
             Box(Modifier.fillMaxWidth().height(44.dp)) {
                 RoundButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterStart)) { LineIcon(Ic.BACK, p.ink, Modifier.size(22.dp)) }
-                T(title, 18.sp, p.ink, Modifier.align(Alignment.Center), weight = FontWeight.ExtraBold)
+                T(title, if (tablet) 21.sp else 18.sp, p.ink, Modifier.align(Alignment.Center), weight = FontWeight.ExtraBold)
             }
             // Isi di tengah layar bila muat; bila lebih panjang dari layar, digulir.
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -99,12 +102,35 @@ fun FullScreen(visible: Boolean, title: String, top: Dp, bottomPad: Dp, onClose:
     }
 }
 
+/** Lingkaran dan keterangannya: bertumpuk di layar tegak, berdampingan di tablet mendatar. */
+@Composable
+private fun DuaSisi(lingkaran: @Composable () -> Unit, keterangan: @Composable ColumnScope.() -> Unit) {
+    val tata = LocalTata.current
+    if (tata.lebar) {
+        Row(horizontalArrangement = Arrangement.spacedBy(64.dp), verticalAlignment = Alignment.CenterVertically) {
+            lingkaran()
+            Column(Modifier.width(360.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp), content = keterangan)
+        }
+    } else {
+        lingkaran()
+        Column(Modifier.widthIn(max = 480.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp), content = keterangan)
+    }
+}
+
 /* ---------------- Tasbih ---------------- */
 
 class TasbihState(count: Int, target: Int, fixed: Boolean) {
     var count by mutableStateOf(count)
     var target by mutableStateOf(target)   // 0 = hitungan bebas
     var fixed by mutableStateOf(fixed)     // true bila dibuka dari "(×N)" di dalam bacaan
+
+    companion object {
+        /** Hitungan tidak hilang bila Android membuat ulang layarnya. */
+        val Saver = listSaver<TasbihState, Any>(
+            save = { listOf(it.count, it.target, it.fixed) },
+            restore = { TasbihState(it[0] as Int, it[1] as Int, it[2] as Boolean) },
+        )
+    }
 }
 
 @Composable
@@ -123,18 +149,21 @@ fun ColumnScope.TasbihSheet(state: TasbihState) {
             pulse.animateTo(1f, tween(520))
         }
     }
-    T(
+    val tata = LocalTata.current
+    val besar = tata.lingkaran(hp = 276.dp)
+    val petunjuk = @Composable { T(
         when {
             done -> "Selesai, ${state.target} kali."
             state.fixed -> "Hitungan dari bacaan: ${state.target} kali. Ketuk lingkaran tiap satu bacaan."
             else -> "Ketuk lingkaran tiap satu bacaan."
         },
-        14.sp, p.ink2, align = TextAlign.Center, lineHeight = 20.sp,
-    )
+        if (tata.tablet) 16.sp else 14.sp, p.ink2, align = TextAlign.Center, lineHeight = if (tata.tablet) 23.sp else 20.sp,
+    ) }
+    if (!tata.lebar) petunjuk()
     val ringColor = if (done) p.gold else p.accent
-    Box(
+    DuaSisi(lingkaran = { Box(
         Modifier
-            .size(276.dp)
+            .size(besar)
             .pressable(scaleTo = 0.94f) {
                 if (!(state.target > 0 && state.count >= state.target)) {
                     state.count++
@@ -156,10 +185,11 @@ fun ColumnScope.TasbihSheet(state: TasbihState) {
             if (k < 1f) drawCircle(ringColor.copy(alpha = 0.5f * (1f - k)), radius = size.minDimension / 2f * (0.86f + 0.14f * k), style = Stroke(2.dp.toPx()))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            T(state.count.toString(), 76.sp, p.ink, weight = FontWeight.ExtraBold)
-            T(if (state.target > 0) "dari ${state.target}" else "hitungan bebas", 14.sp, p.ink2, weight = FontWeight.SemiBold)
+            T(state.count.toString(), if (tata.tablet) 92.sp else 76.sp, p.ink, weight = FontWeight.ExtraBold)
+            T(if (state.target > 0) "dari ${state.target}" else "hitungan bebas", if (tata.tablet) 16.sp else 14.sp, p.ink2, weight = FontWeight.SemiBold)
         }
-    }
+    } }) {
+    if (tata.lebar) petunjuk()
     if (!state.fixed) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (n in listOf(33, 100, 0)) {
@@ -171,6 +201,7 @@ fun ColumnScope.TasbihSheet(state: TasbihState) {
         }
     }
     PillButton("Ulang dari nol", primary = false, onClick = { state.count = 0 })
+    }
 }
 
 /* ---------------- Arah kiblat ---------------- */
@@ -197,9 +228,13 @@ fun ColumnScope.QiblaSheet(platform: WiridPlatform) {
     val aligned by remember(bearing) { derivedStateOf { hasCompass && abs(angleDiff(bearing, heading.value)) < 3f } }
     LaunchedEffect(aligned) { if (aligned) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
 
+    val tata = LocalTata.current
+    val besar = tata.lingkaran(hp = 296.dp)
+    val huruf = if (tata.tablet) 16.sp else 14.sp
+    val baris = if (tata.tablet) 23.sp else 20.sp
     val needle = if (aligned) p.accent else p.gold
-    Box(
-        Modifier.size(296.dp).clip(CircleShape).background(Brush.radialGradient(listOf(p.glassStrong, p.glass))).border(1.dp, p.line, CircleShape),
+    DuaSisi(lingkaran = { Box(
+        Modifier.size(besar).clip(CircleShape).background(Brush.radialGradient(listOf(p.glassStrong, p.glass))).border(1.dp, p.line, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         // Piringan kompas: berputar melawan arah HP sehingga U selalu menunjuk utara.
@@ -238,28 +273,30 @@ fun ColumnScope.QiblaSheet(platform: WiridPlatform) {
             drawCircle(needle, 6.dp.toPx(), c)
         }
     }
-    T(formatDeg(bearing), 40.sp, p.ink, weight = FontWeight.ExtraBold)
+    }) {
+    T(formatDeg(bearing), if (tata.tablet) 48.sp else 40.sp, p.ink, weight = FontWeight.ExtraBold)
     T(
-        if (fromPhone) "Dari utara, searah jarum jam. Dihitung dari lokasi HP." else "Dari utara, searah jarum jam. Dihitung untuk $PONDOK_NAMA.",
-        14.sp, p.ink2, align = TextAlign.Center, lineHeight = 20.sp,
+        if (fromPhone) "Dari utara, searah jarum jam. Dihitung dari lokasi ${platform.alat}." else "Dari utara, searah jarum jam. Dihitung untuk $PONDOK_NAMA.",
+        huruf, p.ink2, align = TextAlign.Center, lineHeight = baris,
     )
     T(
         when {
-            !hasCompass -> "HP ini tidak punya sensor kompas. Pakai angka derajat di atas dengan kompas lain."
-            aligned -> "HP sudah menghadap kiblat."
-            else -> "Letakkan HP mendatar, lalu putar badan sampai tanda Ka'bah berada di atas. Jauhkan dari logam dan magnet."
+            !hasCompass -> "${platform.alat.replaceFirstChar { it.uppercase() }} ini tidak punya sensor kompas. Pakai angka derajat di atas dengan kompas lain."
+            aligned -> "${platform.alat.replaceFirstChar { it.uppercase() }} sudah menghadap kiblat."
+            else -> "Letakkan ${platform.alat} mendatar, lalu putar badan sampai tanda Ka'bah berada di atas. Jauhkan dari logam dan magnet."
         },
-        14.sp, if (aligned) p.accent else p.ink2, align = TextAlign.Center, lineHeight = 20.sp,
+        huruf, if (aligned) p.accent else p.ink2, align = TextAlign.Center, lineHeight = baris,
         weight = if (aligned) FontWeight.Bold else FontWeight.Normal,
     )
     if (!fromPhone) {
-        PillButton("Pakai lokasi HP", primary = true, onClick = {
+        PillButton("Pakai lokasi ${platform.alat}", primary = true, onClick = {
             platform.requestLocation { la, lo ->
                 lat = la
                 lon = lo
                 fromPhone = true
             }
         })
+    }
     }
 }
 
@@ -274,13 +311,14 @@ fun formatDeg(v: Float): String {
 @Composable
 fun ColumnScope.AboutSheet() {
     val p = LocalPalette.current
+    val k = if (LocalTata.current.tablet) 1.25f else 1f
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         WiridData.sampul.forEachIndexed { i, line ->
             if (i == 5 || i == 8 || i == 10) Spacer(Modifier.height(10.dp))
             if (i == 0) {
-                BasicText(arNum(line), Modifier.fillMaxWidth(), style = arabicStyle(34f, p.accent, weight = FontWeight.Bold, align = TextAlign.Center, family = LocalDisplay.current, lineFactor = 1.6f))
+                BasicText(arNum(line), Modifier.fillMaxWidth(), style = arabicStyle(34f * k, p.accent, weight = FontWeight.Bold, align = TextAlign.Center, family = LocalDisplay.current, lineFactor = 1.6f))
             } else {
-                BasicText(arNum(line), Modifier.fillMaxWidth(), style = arabicStyle(19f, p.ink, align = TextAlign.Center, lineFactor = 1.9f))
+                BasicText(arNum(line), Modifier.fillMaxWidth(), style = arabicStyle(19f * k, p.ink, align = TextAlign.Center, lineFactor = 1.9f))
             }
         }
     }

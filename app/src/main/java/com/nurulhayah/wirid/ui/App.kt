@@ -1,5 +1,11 @@
 package com.nurulhayah.wirid.ui
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -29,6 +35,11 @@ import kotlinx.coroutines.withContext
 
 const val FS_MIN = 20
 const val FS_MAX = 40
+const val FS_AWAL = 26
+
+/** Tablet dibaca dari jarak lebih jauh, jadi hurufnya mulai lebih besar dan bisa lebih besar lagi. */
+const val FS_MAX_TABLET = 56
+const val FS_AWAL_TABLET = 32
 const val WEB_URL = "https://www.nurulhayah.com"
 
 /** Keadaan awal; dipakai pratinjau untuk membuka layar tertentu. sheet: 0 tidak ada, 1 tasbih, 2 kiblat, 3 tentang. */
@@ -39,17 +50,17 @@ private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 @Composable
 fun WiridApp(
     platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues, initial: Initial = Initial(), showIntro: Boolean = true,
-    updateReady: Boolean = false, onInstallUpdate: () -> Unit = {},
+    update: InfoPembaruan = InfoPembaruan(), onUpdate: () -> Unit = {},
 ) {
     var themePref by remember { mutableStateOf(platform.getInt("tema", 0)) }   // 0 ikut sistem, 1 terang, 2 gelap
-    var fs by remember { mutableStateOf(platform.getInt("huruf", 26).coerceIn(FS_MIN, FS_MAX)) }
+    var fsPref by remember { mutableStateOf(platform.getInt("huruf", 0)) }   // 0 belum pernah dipilih pengguna
     var last by remember { mutableStateOf(platform.getInt("terakhir", -1)) }
     var open by rememberSaveable { mutableStateOf(initial.open) }
     var sheet by rememberSaveable { mutableStateOf(initial.sheet) }
     var intro by rememberSaveable { mutableStateOf(showIntro) }   // layar pembuka, sekali tiap aplikasi dibuka
     var query by rememberSaveable { mutableStateOf("") }
     var cat by rememberSaveable { mutableStateOf("semua") }
-    val tasbih = remember { TasbihState(initial.tasbihCount, initial.tasbihTarget, initial.tasbihFixed) }
+    val tasbih = rememberSaveable(saver = TasbihState.Saver) { TasbihState(initial.tasbihCount, initial.tasbihTarget, initial.tasbihFixed) }
     var chapters by remember { mutableStateOf<List<List<Blok>>?>(null) }
     var firstRun by remember { mutableStateOf(true) }
 
@@ -66,6 +77,8 @@ fun WiridApp(
     val gridState = rememberLazyGridState(initialFirstVisibleItemIndex = initial.scroll)
     val top = insets.calculateTopPadding()
     val bottom = insets.calculateBottomPadding()
+    // Lubang kamera atau bilah navigasi di sisi layar saat tablet diputar.
+    val sisi = Modifier.absolutePadding(left = insets.calculateLeftPadding(LayoutDirection.Ltr), right = insets.calculateRightPadding(LayoutDirection.Ltr))
 
     // Bacaan yang terakhir dibuka tetap digambar selama animasi menutup.
     var shownIndex by remember { mutableStateOf(if (initial.open >= 0) initial.open else 0) }
@@ -81,7 +94,12 @@ fun WiridApp(
         platform.putInt("terakhir", i)
     }
 
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val tata = remember(maxWidth, maxHeight) { Tata(maxWidth, maxHeight) }
+    val fsMax = if (tata.tablet) FS_MAX_TABLET else FS_MAX
+    val fs = if (fsPref == 0) (if (tata.tablet) FS_AWAL_TABLET else FS_AWAL) else fsPref.coerceIn(FS_MIN, fsMax)
     CompositionLocalProvider(
+        LocalTata provides tata,
         LocalPalette provides palette,
         LocalArabic provides platform.arabic,
         LocalDisplay provides platform.display,
@@ -97,7 +115,7 @@ fun WiridApp(
                     scaleX = s
                     scaleY = s
                     alpha = 1f - k
-                }) {
+                }.then(sisi)) {
                     HomeScreen(
                         gridState = gridState, top = top, bottom = bottom,
                         query = query, onQuery = { query = it },
@@ -120,17 +138,22 @@ fun WiridApp(
                     scaleX = s
                     scaleY = s
                     alpha = k
-                }.background(palette.bg.copy(alpha = 0.55f))) {
-                    key(shownIndex) {
+                }.background(palette.bg.copy(alpha = 0.55f)).then(sisi)) {
+                    Row(Modifier.fillMaxSize()) {
+                    if (tata.lebar) DaftarBacaan(current = shownIndex, top = top, bottom = bottom, onOpen = { openBab(it) })
+                    Box(Modifier.weight(1f).fillMaxHeight()) { key(shownIndex) {
                         val listState = rememberLazyListState()
-                        ReaderScreen(
+                        // Saat pindah bacaan lewat daftar di samping, teks yang baru muncul dengan pudar pendek.
+                        val masuk = remember { Animatable(if (tata.lebar) 0f else 1f) }
+                        LaunchedEffect(Unit) { masuk.animateTo(1f, tween(260)) }
+                        Box(Modifier.graphicsLayer { alpha = masuk.value }) { ReaderScreen(
                             index = shownIndex,
                             blocks = chapters?.getOrNull(shownIndex),
                             listState = listState, top = top, bottom = bottom,
-                            fs = fs, canShrink = fs > FS_MIN, canGrow = fs < FS_MAX,
+                            fs = fs, canShrink = fs > FS_MIN, canGrow = fs < fsMax,
                             onFs = { d ->
-                                fs = (fs + d).coerceIn(FS_MIN, FS_MAX)
-                                platform.putInt("huruf", fs)
+                                fsPref = (fs + d).coerceIn(FS_MIN, fsMax)
+                                platform.putInt("huruf", fsPref)
                             },
                             onBack = { open = -1 },
                             onCount = { n ->
@@ -139,20 +162,27 @@ fun WiridApp(
                                 tasbih.count = 0
                                 sheet = 1
                             },
-                        )
+                        ) }
+                    } }
                     }
                 }
             }
 
             // Layar penuh Tasbih, Kiblat, Tentang. Digambar sebelum dok supaya dok tetap di atasnya.
-            val pad = if (open >= 0) bottom + 28.dp else bottom + 112.dp
-            FullScreen(visible = sheet == 1, title = "Tasbih", top = top, bottomPad = pad, onClose = { sheet = 0 }) { TasbihSheet(tasbih) }
-            FullScreen(visible = sheet == 2, title = "Arah kiblat", top = top, bottomPad = pad, onClose = { sheet = 0 }) { QiblaSheet(platform) }
-            FullScreen(visible = sheet == 3, title = "Tentang kitab", top = top, bottomPad = pad, onClose = { sheet = 0 }) { AboutSheet() }
+            // Bila dibuka dari bacaan, dok tidak tampil, jadi ruangnya tidak disisakan.
+            val pad = bottom + (if (open >= 0) 28.dp else tata.ruangBawah)
+            val sisiLayar = if (open >= 0) sisi else sisi.padding(start = tata.ruangDok)
+            FullScreen(visible = sheet == 1, title = "Tasbih", top = top, bottomPad = pad, sisi = sisiLayar, onClose = { sheet = 0 }) { TasbihSheet(tasbih) }
+            FullScreen(visible = sheet == 2, title = "Arah kiblat", top = top, bottomPad = pad, sisi = sisiLayar, onClose = { sheet = 0 }) { QiblaSheet(platform) }
+            FullScreen(visible = sheet == 3, title = "Tentang kitab", top = top, bottomPad = pad, sisi = sisiLayar, onClose = { sheet = 0 }) { AboutSheet() }
 
-            // Dok bawah, turun saat bacaan dibuka.
-            Box(Modifier.fillMaxSize().padding(bottom = bottom + 16.dp), contentAlignment = Alignment.BottomCenter) {
-                if (k < 1f) {
+            // Menu: di bawah layar HP, di kiri tengah layar tablet. Bergeser keluar saat bacaan dibuka.
+            Box(
+                if (tata.tablet) Modifier.fillMaxSize().then(sisi).padding(start = DOK_TEPI, top = top, bottom = bottom)
+                else Modifier.fillMaxSize().padding(bottom = bottom + 16.dp),
+                contentAlignment = if (tata.tablet) Alignment.CenterStart else Alignment.BottomCenter,
+            ) {
+                if (k < 1f && !tata.mengetik(bottom)) {
                     Dock(
                         current = when (sheet) { 1 -> 1; 2 -> 2; 3 -> 3; else -> 0 },
                         onSelect = { i ->
@@ -172,18 +202,19 @@ fun WiridApp(
                             }
                         },
                         modifier = Modifier.graphicsLayer {
-                            translationY = 140.dp.toPx() * k
+                            if (tata.tablet) translationX = -140.dp.toPx() * k else translationY = 140.dp.toPx() * k
                             alpha = 1f - k
                         },
                     )
                 }
             }
 
-            // Versi baru dari Google Play sudah diunduh: tawarkan memasangnya, di atas dok.
-            UpdateBanner(visible = updateReady, bottomPad = if (open >= 0) bottom + 20.dp else bottom + 104.dp, onInstall = onInstallUpdate)
+            // Pembaruan dari Google Play. Hanya di beranda, supaya tidak mengganggu bacaan dan hitungan tasbih.
+            UpdateBanner(info = update, boleh = open < 0 && sheet == 0 && !tata.mengetik(bottom), bottomPad = if (tata.tablet) bottom + 20.dp else bottom + 104.dp, onUpdate = onUpdate)
 
             // Layar pembuka: lapisan paling atas yang memudar sendiri. Beranda di bawahnya sudah siap sejak awal.
             if (intro) SplashOverlay(onDone = { intro = false })
         }
+    }
     }
 }

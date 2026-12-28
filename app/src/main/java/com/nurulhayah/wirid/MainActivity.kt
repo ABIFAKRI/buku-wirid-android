@@ -1,5 +1,8 @@
 package com.nurulhayah.wirid
 
+import android.view.Surface
+import android.content.res.Configuration
+import android.content.pm.ActivityInfo
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
@@ -45,6 +48,8 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.nurulhayah.wirid.ui.InfoPembaruan
+import com.nurulhayah.wirid.ui.StatusPembaruan
 import com.nurulhayah.wirid.ui.WiridApp
 import com.nurulhayah.wirid.ui.WiridPlatform
 
@@ -62,19 +67,27 @@ class MainActivity : ComponentActivity() {
     // Pembaruan "fleksibel": diunduh di latar selagi aplikasi dipakai, lalu dipasang saat pengguna menekan Pasang.
     // Hanya bekerja bila aplikasi dipasang dari Google Play; selain itu pemeriksaannya gagal diam-diam.
     private val updates: AppUpdateManager by lazy { AppUpdateManagerFactory.create(this) }
-    private var updateReady by mutableStateOf(false)
-    private var updateAsked = false
+    private var update by mutableStateOf(InfoPembaruan())
     private val updateFlow = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { }
     private val updateListener = InstallStateUpdatedListener { state ->
-        if (state.installStatus() == InstallStatus.DOWNLOADED) updateReady = true
+        update = when (state.installStatus()) {
+            InstallStatus.PENDING -> InfoPembaruan(StatusPembaruan.MENGUNDUH)
+            InstallStatus.DOWNLOADING -> InfoPembaruan(StatusPembaruan.MENGUNDUH, bagian(state.bytesDownloaded(), state.totalBytesToDownload()))
+            InstallStatus.DOWNLOADED -> InfoPembaruan(StatusPembaruan.SIAP)
+            InstallStatus.FAILED -> InfoPembaruan(StatusPembaruan.GAGAL)
+            else -> InfoPembaruan()
+        }
     }
+
+    private fun bagian(sudah: Long, total: Long): Float = if (total > 0) (sudah.toFloat() / total).coerceIn(0f, 1f) else 0f
 
     private fun checkUpdate() {
         try {
             updates.appUpdateInfo
                 .addOnSuccessListener { info ->
                     if (info.installStatus() == InstallStatus.DOWNLOADED) {
-                        updateReady = true
+                        // Selesai diunduh saat aplikasi di latar atau pada pembukaan sebelumnya.
+                        update = InfoPembaruan(StatusPembaruan.SIAP)
                     } else if (!updateAsked && info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) {
                         // Ditawarkan sekali tiap aplikasi dibuka; bila ditolak, tidak diulang sampai dibuka lagi.
                         updateAsked = true
@@ -86,6 +99,22 @@ class MainActivity : ComponentActivity() {
                 }
                 .addOnFailureListener { }
         } catch (e: Exception) {
+        }
+    }
+
+    /** Tombol di pemberitahuan: memasang bila sudah siap, mencoba lagi bila unduhannya gagal. */
+    private fun lanjutkanPembaruan() {
+        val siap = update.status == StatusPembaruan.SIAP
+        update = InfoPembaruan()
+        if (siap) {
+            try {
+                updates.completeUpdate().addOnFailureListener { update = InfoPembaruan(StatusPembaruan.GAGAL) }
+            } catch (e: Exception) {
+                update = InfoPembaruan(StatusPembaruan.GAGAL)
+            }
+        } else {
+            updateAsked = false
+            checkUpdate()
         }
     }
 
@@ -107,6 +136,8 @@ class MainActivity : ComponentActivity() {
         override val nama = FontFamily(Font(R.font.cinzel_nama, FontWeight.Bold))
         override val heroPhoto by lazy { BitmapFactory.decodeResource(resources, R.drawable.foto_hero)?.asImageBitmap() }
 
+        override val alat: String get() = if (tablet) "tablet" else "HP"
+
         override fun getInt(key: String, def: Int): Int = prefs.getInt(key, def)
 
         override fun putInt(key: String, value: Int) {
@@ -119,7 +150,7 @@ class MainActivity : ComponentActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             } catch (e: ActivityNotFoundException) {
-                toast("Tidak ada peramban di HP ini.")
+                toast("Tidak ada peramban di $alat ini.")
             }
         }
 
@@ -143,22 +174,33 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /* ---------- HP dan tablet ---------- */
+
+    private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= 600
+
+    /** HP tetap tegak; tablet (dan HP lipat yang dibuka) mengikuti cara perangkat dipegang. */
+    @SuppressLint("SourceLockedOrientationActivity")
+    private fun aturArahLayar() {
+        requestedOrientation = if (tablet) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+
+    // Putaran layar tidak membuat ulang Activity (lihat configChanges di manifes), jadi bacaan tidak dimuat ulang.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        aturArahLayar()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        aturArahLayar()
         setContent {
             WiridApp(
                 platform = platform,
                 systemDark = isSystemInDarkTheme(),
                 insets = WindowInsets.safeDrawing.asPaddingValues(),
-                updateReady = updateReady,
-                onInstallUpdate = {
-                    updateReady = false
-                    try {
-                        updates.completeUpdate()
-                    } catch (e: Exception) {
-                    }
-                },
+                update = update,
+                onUpdate = { lanjutkanPembaruan() },
             )
         }
         try {
@@ -188,11 +230,20 @@ class MainActivity : ComponentActivity() {
         // Kompas menunjuk utara magnet; deklinasi mengubahnya menjadi utara sejati.
         val declination = GeomagneticField(lat.toFloat(), lon.toFloat(), 0f, System.currentTimeMillis()).declination
         val rot = FloatArray(9)
+        val layar = FloatArray(9)
+        val tampilan = ContextCompat.getDisplayOrDefault(this)
         val ori = FloatArray(3)
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 SensorManager.getRotationMatrixFromVector(rot, event.values)
-                SensorManager.getOrientation(rot, ori)
+                // Sensor memakai sumbu bawaan perangkat; di tablet yang diputar, "atas" harus mengikuti atas layar.
+                when (tampilan.rotation) {
+                    Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(rot, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, layar)
+                    Surface.ROTATION_180 -> SensorManager.remapCoordinateSystem(rot, SensorManager.AXIS_MINUS_X, SensorManager.AXIS_MINUS_Y, layar)
+                    Surface.ROTATION_270 -> SensorManager.remapCoordinateSystem(rot, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, layar)
+                    else -> rot.copyInto(layar)
+                }
+                SensorManager.getOrientation(layar, ori)
                 val azimuth = Math.toDegrees(ori[0].toDouble()).toFloat() + declination
                 onHeading(((azimuth % 360f) + 360f) % 360f)
             }
@@ -240,10 +291,10 @@ class MainActivity : ComponentActivity() {
                 override fun onProviderDisabled(provider: String) {}
             }
             lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0L, 0f, once, Looper.getMainLooper())
-            toast("Mencari lokasi HP.")
+            toast("Mencari lokasi ${platform.alat}.")
         } catch (e: Exception) {
             pendingLocation = null
-            toast("Lokasi belum tersedia. Nyalakan lokasi HP, lalu coba lagi.")
+            toast("Lokasi belum tersedia. Nyalakan lokasi ${platform.alat}, lalu coba lagi.")
         }
     }
 
@@ -254,5 +305,10 @@ class MainActivity : ComponentActivity() {
 
     private fun toast(text: String) {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    }
+
+    private companion object {
+        /** Milik proses, bukan Activity: berganti tema membuat ulang Activity dan tidak boleh memunculkan tawaran lagi. */
+        var updateAsked = false
     }
 }
