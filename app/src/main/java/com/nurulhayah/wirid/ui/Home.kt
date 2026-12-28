@@ -239,10 +239,11 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.High,
             )
-            // Nama di bagian bawah foto: tulisan saja tanpa pelat, dengan bayangan lembut supaya terbaca di atas jubah.
+            // Nama di bagian bawah foto: tulisan saja tanpa pelat. Jubah di foto berwarna terang, jadi hurufnya hijau tua pekat
+            // dengan pendar putih tipis di sekelilingnya supaya kontras dan tetap terbaca di tema terang maupun gelap.
             // Garis tengah badan pada foto ada di 54% lebar foto, jadi tulisan digeser 4% ke kanan supaya simetris dengan badannya.
             // Jarak antarhuruf juga menambah ruang setelah huruf terakhir; ruang yang sama ditambahkan di depan supaya tetap di tengah.
-            val jarak = if (wide) 2.6.sp else 2.2.sp
+            val jarak = if (wide) 2.3.sp else 1.8.sp
             Box(
                 Modifier.align(Alignment.BottomEnd).offset(x = photoW * 0.04f).padding(end = 8.dp, bottom = if (wide) 16.dp else 11.dp).width(photoW),
                 contentAlignment = Alignment.Center,
@@ -251,9 +252,9 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                     "ABI FAKRI",
                     Modifier.padding(start = with(LocalDensity.current) { jarak.toDp() }),
                     style = TextStyle(
-                        color = Color(0xFFFFF8E6), fontFamily = LocalNama.current, fontWeight = FontWeight.SemiBold,
-                        fontSize = if (wide) 15.sp else 12.5.sp, letterSpacing = jarak,
-                        shadow = Shadow(color = Color(0xF002211D), offset = Offset(0f, 2f), blurRadius = 10f),
+                        color = Color(0xFF04302B), fontFamily = LocalNama.current, fontWeight = FontWeight.Bold,
+                        fontSize = if (wide) 14.5.sp else 12.sp, letterSpacing = jarak,
+                        shadow = Shadow(color = Color(0xF2FFFFFF), offset = Offset(0f, 0f), blurRadius = 9f),
                     ),
                     maxLines = 1,
                     softWrap = false,
