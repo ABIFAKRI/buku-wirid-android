@@ -50,4 +50,5 @@ Belum diperiksa, jadi mungkin perlu perbaikan kecil saat perakitan pertama:
 
 ## Font
 
-Amiri dan Aref Ruqaa, lisensi SIL Open Font License. Teks lisensinya ada di `app/src/main/assets/`.
+- Amiri (teks bacaan) dan Aref Ruqaa (judul besar di kartu pembuka): lisensi SIL Open Font License. Teks lisensinya ada di `app/src/main/assets/`.
+- Noor Bold (judul Arab tiap bab): `app/src/main/res/font/noor_bold.ttf`, diambil dari proyek WEB Abi atas permintaannya. Catatan di dalam berkas fontnya: hak cipta 29Letters (29LT), "All rights reserved", dengan perjanjian lisensi dari 29LT. Sebelum aplikasi dibagikan luas, pastikan pondok memegang lisensi yang mengizinkan font ini ditanam di aplikasi.

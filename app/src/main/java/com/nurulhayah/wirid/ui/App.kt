@@ -81,6 +81,7 @@ fun WiridApp(platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues
         LocalPalette provides palette,
         LocalArabic provides platform.arabic,
         LocalDisplay provides platform.display,
+        LocalJudul provides platform.judul,
     ) {
         Box(Modifier.fillMaxSize().background(palette.bg)) {
             Sky(animate = k == 0f && sheet == 0)

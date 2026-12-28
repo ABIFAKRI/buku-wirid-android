@@ -331,7 +331,7 @@ private fun Tile(index: Int, pos: Int, animateIn: Boolean, onOpen: (Int) -> Unit
             BasicText(
                 arNum(b.ar),
                 Modifier.fillMaxWidth(),
-                style = arabicStyle(17f, p.ink2, lineFactor = 1.9f),
+                style = arabicStyle(14f, p.ink2, weight = FontWeight.Bold, family = LocalJudul.current, lineFactor = 2.1f),
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
             )
