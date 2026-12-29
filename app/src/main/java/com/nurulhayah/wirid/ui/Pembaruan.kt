@@ -33,11 +33,11 @@ import androidx.compose.ui.unit.sp
 
 enum class StatusPembaruan { TIDAK_ADA, MENGUNDUH, SIAP, GAGAL }
 
-/** Keadaan pembaruan dari Google Play. [bagian] 0..1: seberapa banyak yang sudah diunduh. */
+/** Keadaan pembaruan dari GitHub. [bagian] 0..1: seberapa banyak yang sudah diunduh. */
 data class InfoPembaruan(val status: StatusPembaruan = StatusPembaruan.TIDAK_ADA, val bagian: Float = 0f)
 
 /**
- * Pemberitahuan kecil di beranda selama versi baru dari Google Play diunduh, siap dipasang, atau gagal diunduh.
+ * Pemberitahuan kecil di beranda selama versi baru dari GitHub diunduh, siap dipasang, atau gagal diunduh.
  * Pemasangan baru berjalan setelah tombolnya ditekan, karena memasang berarti aplikasi dibuka ulang.
  */
 @Composable
@@ -87,7 +87,7 @@ fun UpdateBanner(info: InfoPembaruan, boleh: Boolean, bottomPad: Dp, onUpdate: (
                     }
                     else -> {
                         T("Versi baru siap", 13.5.sp, p.ink, weight = FontWeight.Bold, maxLines = 1)
-                        T("Dibuka ulang sebentar", 11.5.sp, p.ink2, maxLines = 1)
+                        T("Tekan Pasang untuk memperbarui", 11.5.sp, p.ink2, maxLines = 1)
                     }
                 }
             }

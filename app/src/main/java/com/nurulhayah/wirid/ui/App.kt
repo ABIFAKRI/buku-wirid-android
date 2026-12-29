@@ -211,7 +211,7 @@ fun WiridApp(
                 }
             }
 
-            // Pembaruan dari Google Play. Hanya di beranda, supaya tidak mengganggu bacaan dan hitungan tasbih.
+            // Pembaruan dari GitHub. Hanya di beranda, supaya tidak mengganggu bacaan dan hitungan tasbih.
             UpdateBanner(info = update, boleh = open < 0 && sheet == 0 && !tata.mengetik(bottom), bottomPad = if (tata.tablet) bottom + 20.dp else bottom + 104.dp, onUpdate = onUpdate)
 
             // Layar pembuka: lapisan paling atas yang memudar sendiri. Beranda di bawahnya sudah siap sejak awal.

@@ -12,8 +12,8 @@ android {
         applicationId = "com.nurulhayah.wirid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Kunci rilis tidak pernah disimpan di repositori. Perakitan membacanya dari
@@ -57,10 +57,4 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
-    // Pembaruan dalam aplikasi lewat Google Play.
-    implementation("com.google.android.play:app-update:2.1.0")
-    constraints {
-        // app-update menarik fragment lama yang ditolak Lint saat merakit rilis (InvalidFragmentVersionForActivityResult).
-        implementation("androidx.fragment:fragment:1.8.5")
-    }
 }

@@ -11,7 +11,8 @@ Aplikasi Android asli untuk kitab مجموعة الأوراد, Nurul Hayah 4. Di
 - Web: membuka www.nurulhayah.com di peramban HP.
 - Tablet: mengikuti arah layar (HP tetap tegak), menu di kiri tengah (di HP di bawah). Mendatar: daftar bacaan di samping teks, pencarian sebaris dengan kelompok, tasbih dan kiblat dua sisi. Ukurannya diatur di `ui/Tata.kt` menurut lebar jendela (600 dp dan 840 dp).
 - Tema terang dan gelap.
-- Pembaruan dalam aplikasi lewat Google Play (jenis fleksibel): versi baru diunduh di latar dengan kemajuannya terlihat di beranda, lalu muncul tombol Pasang; bila gagal ada tombol Coba lagi. Hanya bekerja bila aplikasi dipasang dari Google Play.
+- Layar tetap menyala selama bab atau Tasbih terbuka.
+- Pembaruan dalam aplikasi dari rilis GitHub (`PembaruanGithub.kt`): versi baru diunduh sendiri dengan kemajuannya terlihat di beranda, lalu muncul tombol Pasang; bila gagal ada tombol Coba lagi. Hanya di APK rilis, bukan APK debug.
 - Ikon aplikasi lentera (dari `logo-buku-wirid.svg` milik Abi), juga tampil sebagai identitas di kartu pembuka beranda.
 - Layar pembuka: jendela awal Android bergambar lentera, disambung lapisan beranimasi kira-kira satu detik. Lapisan itu tidak menahan aplikasi: beranda dan teks kitab dimuat di belakangnya sejak awal.
 
@@ -27,7 +28,13 @@ Lewat baris perintah: `gradlew.bat assembleDebug` (Windows) atau `./gradlew asse
 
 APK debug cukup untuk dicoba dan dibagikan langsung.
 
+### APK rilis di GitHub
+
+Naikkan `versionCode` dan `versionName`, dorong kodenya ke `main`, lalu jalankan `alat/rilis-github.sh catatan.md`. Skrip itu merakit APK bertanda tangan, membuat `versi.json`, dan menerbitkan keduanya. Tanpa `versi.json` aplikasi yang sudah terpasang tidak tahu ada versi baru.
+
 ### AAB rilis untuk Google Play
+
+Sebelum dikirim ke Google Play, pembaruan dari GitHub (`PembaruanGithub.kt` dan izin `REQUEST_INSTALL_PACKAGES`) harus dilepas: aturan Google Play melarang aplikasi memperbarui dirinya di luar Play.
 
 Kunci rilis ada di `../wirid-signing/` (di luar proyek ini, jangan dimasukkan ke Git, wajib dicadangkan). `keystore.properties` di sana memuat nama berkas, alias dan kata sandinya. Isi `WIRID_KEYSTORE`, `WIRID_KEYSTORE_PASSWORD`, `WIRID_KEY_ALIAS` dan `WIRID_KEY_PASSWORD` di lingkungan, naikkan `versionCode`, lalu `gradlew.bat bundleRelease`. Hasil rilis disimpan di `../release/`.
 
@@ -43,7 +50,6 @@ Belum diperiksa:
 - HP dan tablet sungguhan: kompas, getaran, lokasi.
 - Android 16, yang menerapkan aturan targetSdk 36 sepenuhnya.
 - Layar terbagi (dua aplikasi berdampingan) dan HP lipat.
-- Pembaruan dalam aplikasi dengan Google Play sungguhan; alurnya baru diuji dengan Google Play tiruan (FakeAppUpdateManager).
 
 ## Sumber teks
 
