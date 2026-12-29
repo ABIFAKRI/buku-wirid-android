@@ -32,6 +32,9 @@ interface WiridPlatform {
     /** Warna ikon bilah status mengikuti tema. */
     fun setDark(dark: Boolean)
 
+    /** true: layar tidak redup atau mati sendiri selama aplikasi tampil. */
+    fun setLayarNyala(nyala: Boolean)
+
     /**
      * Mulai membaca kompas. onHeading menerima arah HP dalam derajat dari utara sejati.
      * Mengembalikan fungsi untuk berhenti, atau null bila HP tidak punya sensor kompas.

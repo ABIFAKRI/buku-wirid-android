@@ -21,6 +21,7 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler as SystemBackHandler
@@ -157,6 +158,11 @@ class MainActivity : ComponentActivity() {
             val c = WindowCompat.getInsetsController(window, window.decorView)
             c.isAppearanceLightStatusBars = !dark
             c.isAppearanceLightNavigationBars = !dark
+        }
+
+        override fun setLayarNyala(nyala: Boolean) {
+            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (nyala) window.addFlags(flag) else window.clearFlags(flag)
         }
 
         override fun startCompass(lat: Double, lon: Double, onHeading: (Float) -> Unit): (() -> Unit)? = compass(lat, lon, onHeading)

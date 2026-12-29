@@ -68,6 +68,9 @@ fun WiridApp(
     val palette = if (dark) DarkPalette else LightPalette
 
     LaunchedEffect(dark) { platform.setDark(dark) }
+    // Layar tidak mati sendiri saat membaca bab atau menghitung tasbih (permintaan Abi).
+    val layarNyala = sheet == 1 || (sheet == 0 && open >= 0)
+    LaunchedEffect(layarNyala) { platform.setLayarNyala(layarNyala) }
     LaunchedEffect(Unit) {
         chapters = withContext(Dispatchers.Default) { parseChapters(platform.loadText()) }
         delay(900)
