@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -24,6 +25,7 @@ import android.os.Looper
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler as SystemBackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -38,7 +40,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
-import androidx.core.view.WindowCompat
 import com.nurulhayah.wirid.ui.WiridApp
 import com.nurulhayah.wirid.ui.WiridPlatform
 
@@ -87,9 +88,11 @@ class MainActivity : ComponentActivity() {
         }
 
         override fun setDark(dark: Boolean) {
-            val c = WindowCompat.getInsetsController(window, window.decorView)
-            c.isAppearanceLightStatusBars = !dark
-            c.isAppearanceLightNavigationBars = !dark
+            // Tirai bilah navigasi hanya tampak di Android 8 dan 9; warnanya sama dengan bawaan enableEdgeToEdge.
+            enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                navigationBarStyle = SystemBarStyle.auto(Color.argb(0xE6, 0xFF, 0xFF, 0xFF), Color.argb(0x80, 0x1B, 0x1B, 0x1B)) { dark },
+            )
         }
 
         override fun setLayarNyala(nyala: Boolean) {
@@ -121,7 +124,7 @@ class MainActivity : ComponentActivity() {
         requestedOrientation = if (tablet) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 
-    // Putaran layar tidak membuat ulang Activity (lihat configChanges di manifes), jadi bacaan tidak dimuat ulang.
+    // Putaran layar dan pergantian tema perangkat tidak membuat ulang Activity (lihat configChanges di manifes), jadi bacaan tidak dimuat ulang.
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         aturArahLayar()

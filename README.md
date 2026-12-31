@@ -10,7 +10,7 @@ Aplikasi Android asli untuk kitab مجموعة الأوراد, Nurul Hayah 4. Di
 - Arah kiblat: kompas hidup dari sensor HP. Arah dihitung untuk Cigedang, Luragung, Kuningan, atau dari lokasi HP bila pengguna menekan "Pakai lokasi HP".
 - Web: membuka www.nurulhayah.com di peramban HP.
 - Tablet: mengikuti arah layar (HP tetap tegak), menu di kiri tengah (di HP di bawah). Mendatar: daftar bacaan di samping teks, pencarian sebaris dengan kelompok, tasbih dan kiblat dua sisi. Ukurannya diatur di `ui/Tata.kt` menurut lebar jendela (600 dp dan 840 dp).
-- Tema terang dan gelap.
+- Tema: Otomatis (bawaan, mengikuti mode terang atau gelap di perangkat), Terang, atau Gelap. Dipilih lewat tombol di kartu pembuka (`ui/PilihanTema.kt`).
 - Layar tetap menyala selama bab atau Tasbih terbuka.
 - Pembaruan dalam aplikasi dari rilis GitHub (`PembaruanGithub.kt`): versi baru diunduh sendiri dengan kemajuannya terlihat di beranda, lalu muncul tombol Pasang; bila gagal ada tombol Coba lagi. Hanya di APK rilis, bukan APK debug.
 - Ikon aplikasi lentera (dari `logo-buku-wirid.svg` milik Abi), juga tampil sebagai identitas di kartu pembuka beranda.

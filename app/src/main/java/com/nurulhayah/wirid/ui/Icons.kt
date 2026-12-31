@@ -62,6 +62,9 @@ object Ic {
     const val BACK = "M14.5 5l-7 7 7 7"
     const val MOON = "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"
     const val SUN = "M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"
+    const val LINGKARAN = "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0z"
+    const val SEPARUH = "M12 4a8 8 0 0 1 0 16z"
+    const val CENTANG = "M5 12.5l4.5 4.5L19 7.5"
     const val SEARCH = "M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0zM16 16l4.5 4.5"
     const val PLAY = "M8 5.5v13l11-6.5z"
 }

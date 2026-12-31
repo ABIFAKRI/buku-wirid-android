@@ -82,9 +82,9 @@ fun HomeScreen(
     last: Int,
     photo: ImageBitmap?,
     lights: Boolean,
-    dark: Boolean,
+    modeTema: ModeTema,
     animateIn: Boolean,
-    onToggleTheme: () -> Unit,
+    onModeTema: (ModeTema) -> Unit,
     onOpen: (Int) -> Unit,
 ) {
     val p = LocalPalette.current
@@ -122,7 +122,7 @@ fun HomeScreen(
         horizontalArrangement = Arrangement.spacedBy(jarak),
     ) {
         if (!mengetik) item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
-            Hero(photo = photo, lights = lights, last = last, dark = dark, onToggleTheme = onToggleTheme, onOpen = onOpen)
+            Hero(photo = photo, lights = lights, last = last, modeTema = modeTema, onModeTema = onModeTema, onOpen = onOpen)
         }
         // Di tablet mendatar pencarian dan kelompok sebaris, supaya lebih banyak bacaan langsung terlihat.
         if (!tata.lebar) item(key = "cari", span = { GridItemSpan(maxLineSpan) }) {
@@ -231,7 +231,7 @@ private fun BoxScope.HeroLights(photoW: Dp, photoH: Dp, animate: Boolean) {
 }
 
 @Composable
-private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean, onToggleTheme: () -> Unit, onOpen: (Int) -> Unit) {
+private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, modeTema: ModeTema, onModeTema: (ModeTema) -> Unit, onOpen: (Int) -> Unit) {
     val p = LocalPalette.current
     val bab = WiridData.bab
     BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 300.dp).glass(p, RoundedCornerShape(32.dp))) {
@@ -264,9 +264,7 @@ private fun Hero(photo: ImageBitmap?, lights: Boolean, last: Int, dark: Boolean,
                     T("NURUL HAYAH 4", 12.sp, p.ink2, weight = FontWeight.Bold, letterSpacing = 1.7.sp, maxLines = 1)
                     T("Cigedang - Kuningan", 11.5.sp, p.ink2.copy(alpha = 0.85f), weight = FontWeight.SemiBold, maxLines = 1)
                 }
-                RoundButton(onClick = onToggleTheme) {
-                    LineIcon(if (dark) Ic.SUN else Ic.MOON, p.ink, Modifier.size(22.dp))
-                }
+                TombolTema(modeTema, onModeTema)
             }
             BasicText(
                 arNum(WiridData.sampul[0]),

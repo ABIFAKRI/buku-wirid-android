@@ -45,6 +45,8 @@ const val WEB_URL = "https://www.nurulhayah.com"
 /** Keadaan awal; dipakai pratinjau untuk membuka layar tertentu. sheet: 0 tidak ada, 1 tasbih, 2 kiblat, 3 tentang. */
 class Initial(val open: Int = -1, val sheet: Int = 0, val tasbihTarget: Int = 33, val tasbihCount: Int = 0, val tasbihFixed: Boolean = false, val scroll: Int = 0)
 
+private const val KUNCI_TEMA = "mode_tema"
+
 private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 
 @Composable
@@ -52,7 +54,8 @@ fun WiridApp(
     platform: WiridPlatform, systemDark: Boolean, insets: PaddingValues, initial: Initial = Initial(), showIntro: Boolean = true,
     update: InfoPembaruan = InfoPembaruan(), onUpdate: () -> Unit = {},
 ) {
-    var themePref by remember { mutableStateOf(platform.getInt("tema", 0)) }   // 0 ikut sistem, 1 terang, 2 gelap
+    // Kunci "tema" milik versi 1.0 dan 1.1 sengaja tidak dibaca: di sana sekali tombolnya ditekan, tema terkunci selamanya.
+    var modeTema by remember { mutableStateOf(ModeTema.dari(platform.getInt(KUNCI_TEMA, 0))) }
     var fsPref by remember { mutableStateOf(platform.getInt("huruf", 0)) }   // 0 belum pernah dipilih pengguna
     var last by remember { mutableStateOf(platform.getInt("terakhir", -1)) }
     var open by rememberSaveable { mutableStateOf(initial.open) }
@@ -64,7 +67,7 @@ fun WiridApp(
     var chapters by remember { mutableStateOf<List<List<Blok>>?>(null) }
     var firstRun by remember { mutableStateOf(true) }
 
-    val dark = when (themePref) { 1 -> false; 2 -> true; else -> systemDark }
+    val dark = modeTema.gelap(systemDark)
     val palette = if (dark) DarkPalette else LightPalette
 
     LaunchedEffect(dark) { platform.setDark(dark) }
@@ -124,10 +127,10 @@ fun WiridApp(
                         cat = cat, onCat = { cat = it },
                         photo = platform.heroPhoto,
                         lights = k == 0f && sheet == 0,
-                        last = last, dark = dark, animateIn = firstRun,
-                        onToggleTheme = {
-                            themePref = if (dark) 1 else 2
-                            platform.putInt("tema", themePref)
+                        last = last, modeTema = modeTema, animateIn = firstRun,
+                        onModeTema = {
+                            modeTema = it
+                            platform.putInt(KUNCI_TEMA, it.kode)
                         },
                         onOpen = { openBab(it) },
                     )

@@ -12,8 +12,8 @@ android {
         applicationId = "com.nurulhayah.wirid"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     // Kunci rilis tidak pernah disimpan di repositori. Perakitan membacanya dari
